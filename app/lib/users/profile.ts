@@ -6,7 +6,11 @@ import {
 } from "./labels.ts";
 import type { CurrentUser, UserRole } from "../auth/types.ts";
 import { getVerificationDisplay, VERIFICATION_LABELS } from "./rules.ts";
-import type { TutorProfileInput, UserDetail } from "./types.ts";
+import type {
+  TutorProfileInput,
+  UserDetail,
+  UserStudent,
+} from "./types.ts";
 
 export interface UserDetailField {
   readonly label: string;
@@ -286,6 +290,44 @@ export function getUserDetailSections(
     {
       title: "Información de la cuenta",
       fields: accountFields,
+    },
+  ];
+}
+
+/** Nombre completo visible de un alumno a cargo. */
+export function getUserStudentFullName(
+  student: Pick<UserStudent, "firstName" | "lastName">,
+): string {
+  const fullName = `${student.firstName.trim()} ${student.lastName.trim()}`.trim();
+  return fullName.length > 0 ? fullName : USER_NO_INFO_LABEL;
+}
+
+/** Campos visibles del detalle expandido de un alumno a cargo. */
+export function getUserStudentDetailFields(
+  student: UserStudent,
+): readonly UserDetailField[] {
+  return [
+    { label: "DNI", value: formatOptionalValue(student.studentDni) },
+    { label: "CUIL", value: formatOptionalValue(student.studentCuil) },
+    {
+      label: "Correo electrónico",
+      value: formatOptionalValue(student.studentEmail),
+    },
+    { label: "Teléfono", value: formatOptionalValue(student.studentPhone) },
+    { label: "Fecha de nacimiento", value: formatProfileDate(student.birthdate) },
+    { label: "Género", value: formatOptionalValue(student.gender) },
+    {
+      label: "Lugar de nacimiento",
+      value: formatOptionalValue(student.birthplace),
+    },
+    { label: "Domicilio", value: formatOptionalValue(student.address) },
+    {
+      label: "Fecha de creación",
+      value: formatProfileDateTime(student.createdAt),
+    },
+    {
+      label: "Última actualización",
+      value: formatProfileDateTime(student.updatedAt),
     },
   ];
 }

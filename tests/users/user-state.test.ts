@@ -167,7 +167,7 @@ test("el directorio distingue vacío de sin coincidencias", () => {
 test("mapea el detalle listo, no encontrado, denegado y error", () => {
   const ready: UserDetailResult = {
     ok: true,
-    user: { ...makeUser("1"), userPhone: null, occupation: null, educationLevel: null, birthdate: null, emailVerifiedAt: null, createdAt: null, updatedAt: null },
+    user: { ...makeUser("1"), userPhone: null, occupation: null, educationLevel: null, birthdate: null, emailVerifiedAt: null, createdAt: null, updatedAt: null, students: [] },
     message: "",
   };
   const missing: UserDetailResult = {
@@ -278,6 +278,7 @@ test("mapea las acciones exitosas con y sin usuario", () => {
     emailVerifiedAt: null,
     createdAt: null,
     updatedAt: null,
+    students: [],
   };
 
   assert.deepEqual(
@@ -388,6 +389,7 @@ test("mapea el estado del formulario de perfil de tutor", () => {
     emailVerifiedAt: null,
     createdAt: null,
     updatedAt: null,
+    students: [],
   };
 
   assert.deepEqual(
@@ -466,6 +468,7 @@ test("prefiere los datos del servicio tras guardar y conserva valores si falla",
     emailVerifiedAt: null,
     createdAt: null,
     updatedAt: null,
+    students: [],
   };
   const successState = toTutorProfileActionState(
     { ok: true, message: "Guardado.", user: returnedUser },

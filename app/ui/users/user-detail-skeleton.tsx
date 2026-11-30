@@ -34,6 +34,14 @@ export default function UserDetailSkeleton() {
           </section>
         ))}
       </div>
+
+      <section
+        aria-hidden="true"
+        className="space-y-4 rounded-2xl border border-borde-input bg-superficie p-4 shadow-sm sm:p-6"
+      >
+        <div className="h-6 w-56 max-w-full animate-pulse rounded bg-fondo-app motion-reduce:animate-none" />
+        <div className="h-16 w-full animate-pulse rounded-xl bg-fondo-app motion-reduce:animate-none" />
+      </section>
     </div>
   );
 }

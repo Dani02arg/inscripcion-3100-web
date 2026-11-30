@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { getUserDetailSections } from "../../app/lib/users/profile.ts";
-import type { UserDetail } from "../../app/lib/users/types.ts";
+import {
+  getUserDetailSections,
+  getUserStudentDetailFields,
+  getUserStudentFullName,
+} from "../../app/lib/users/profile.ts";
+import type { UserDetail, UserStudent } from "../../app/lib/users/types.ts";
 
 function makeUser(overrides: Partial<UserDetail> = {}): UserDetail {
   return {
@@ -20,6 +24,7 @@ function makeUser(overrides: Partial<UserDetail> = {}): UserDetail {
     emailVerifiedAt: null,
     createdAt: null,
     updatedAt: null,
+    students: [],
     ...overrides,
   };
 }
@@ -142,5 +147,65 @@ test("muestra No informado en datos opcionales ausentes o inválidos", () => {
   assert.deepEqual(sections[3].fields, [
     { label: "Rol", value: "Administrativo" },
     { label: "Verificación del correo", value: "No informado" },
+  ]);
+});
+
+test("compone el nombre y los campos del alumno a cargo con formato y fallback", () => {
+  const student: UserStudent = {
+    id: "student-1",
+    studentDni: "50111222",
+    studentCuil: "20501112229",
+    firstName: "Juan",
+    lastName: "Pérez",
+    studentEmail: "juan@example.com",
+    studentPhone: "3874111111",
+    birthdate: "2012-03-10",
+    gender: "Masculino",
+    birthplace: "Salta",
+    address: "Av. Siempre Viva 123",
+    createdAt: "2026-11-20T10:00:00Z",
+    updatedAt: "2026-11-21T11:00:00Z",
+  };
+
+  assert.equal(getUserStudentFullName(student), "Juan Pérez");
+  const fields = getUserStudentDetailFields(student);
+  assert.deepEqual(fields.slice(0, 8), [
+    { label: "DNI", value: "50111222" },
+    { label: "CUIL", value: "20501112229" },
+    { label: "Correo electrónico", value: "juan@example.com" },
+    { label: "Teléfono", value: "3874111111" },
+    { label: "Fecha de nacimiento", value: "10/03/2012" },
+    { label: "Género", value: "Masculino" },
+    { label: "Lugar de nacimiento", value: "Salta" },
+    { label: "Domicilio", value: "Av. Siempre Viva 123" },
+  ]);
+  assert.match(fields[8].value, /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/);
+  assert.match(fields[9].value, /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/);
+
+  const emptyStudent: UserStudent = {
+    ...student,
+    studentDni: null,
+    studentCuil: " ",
+    studentEmail: null,
+    studentPhone: null,
+    birthdate: null,
+    gender: " ",
+    birthplace: null,
+    address: null,
+    createdAt: null,
+    updatedAt: "invalid",
+  };
+
+  assert.deepEqual(getUserStudentDetailFields(emptyStudent), [
+    { label: "DNI", value: "No informado" },
+    { label: "CUIL", value: "No informado" },
+    { label: "Correo electrónico", value: "No informado" },
+    { label: "Teléfono", value: "No informado" },
+    { label: "Fecha de nacimiento", value: "No informado" },
+    { label: "Género", value: "No informado" },
+    { label: "Lugar de nacimiento", value: "No informado" },
+    { label: "Domicilio", value: "No informado" },
+    { label: "Fecha de creación", value: "No informado" },
+    { label: "Última actualización", value: "No informado" },
   ]);
 });

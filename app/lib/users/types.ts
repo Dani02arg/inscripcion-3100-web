@@ -26,6 +26,23 @@ export interface UserSummary {
   readonly email: string | null;
 }
 
+/** Alumno a cargo asociado al detalle de usuario. */
+export interface UserStudent {
+  readonly id: string;
+  readonly studentDni: string | null;
+  readonly studentCuil: string | null;
+  readonly firstName: string;
+  readonly lastName: string;
+  readonly studentEmail: string | null;
+  readonly studentPhone: string | null;
+  readonly birthdate: string | null;
+  readonly gender: string | null;
+  readonly birthplace: string | null;
+  readonly address: string | null;
+  readonly createdAt: string | null;
+  readonly updatedAt: string | null;
+}
+
 /** Detalle de usuario con datos de contacto, adicionales y auditoría. */
 export interface UserDetail extends UserSummary {
   readonly userPhone: string | null;
@@ -35,6 +52,7 @@ export interface UserDetail extends UserSummary {
   readonly emailVerifiedAt: string | null;
   readonly createdAt: string | null;
   readonly updatedAt: string | null;
+  readonly students: readonly UserStudent[];
 }
 
 export interface UserFilters {

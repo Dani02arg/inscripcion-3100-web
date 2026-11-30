@@ -20,6 +20,7 @@ import type {
   UserFilters,
   UserListMeta,
   UserListResult,
+  UserStudent,
   UserSummary,
   TutorProfilePayload,
 } from "../users/types.ts";
@@ -300,6 +301,56 @@ export function parseStaffListResponse(
   return parseUserListResult(status, body, STAFF_LOAD_ERROR_MESSAGE);
 }
 
+/** Valida y normaliza un alumno a cargo del detalle de usuario. */
+export function parseUserStudent(value: unknown): UserStudent | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+
+  const id = parseUserId(value.id);
+  const firstName = parseRequiredText(value.firstName);
+  const lastName = parseRequiredText(value.lastName);
+
+  if (id === null || firstName === null || lastName === null) {
+    return null;
+  }
+
+  return {
+    id,
+    studentDni: parseOptionalText(value.studentDni),
+    studentCuil: parseOptionalText(value.studentCuil),
+    firstName,
+    lastName,
+    studentEmail: parseOptionalText(value.studentEmail),
+    studentPhone: parseOptionalText(value.studentPhone),
+    birthdate: parseOptionalText(value.birthdate),
+    gender: parseOptionalText(value.gender),
+    birthplace: parseOptionalText(value.birthplace),
+    address: parseOptionalText(value.address),
+    createdAt: parseOptionalText(value.created_at),
+    updatedAt: parseOptionalText(value.updated_at),
+  };
+}
+
+/** Normaliza la colección de alumnos a cargo; omite entradas inválidas. */
+export function parseUserStudents(value: unknown): readonly UserStudent[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  const students: UserStudent[] = [];
+
+  for (const item of value) {
+    const student = parseUserStudent(item);
+
+    if (student) {
+      students.push(student);
+    }
+  }
+
+  return students;
+}
+
 /** Valida y normaliza el detalle de un usuario, incluida la auditoría. */
 export function parseUserDetail(value: unknown): UserDetail | null {
   const summary = parseUserSummary(value);
@@ -317,6 +368,7 @@ export function parseUserDetail(value: unknown): UserDetail | null {
     emailVerifiedAt: parseOptionalText(value.email_verified_at),
     createdAt: parseOptionalText(value.created_at),
     updatedAt: parseOptionalText(value.updated_at),
+    students: parseUserStudents(value.students),
   };
 }
 

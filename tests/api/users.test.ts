@@ -27,6 +27,8 @@ import {
   parseUserListResponse,
   parseUserRoleChangeResponse,
   parseRoleRequestResponse,
+  parseUserStudent,
+  parseUserStudents,
   parseUserSummary,
   parseTutorProfileResponse,
   requestRoleChange,
@@ -741,6 +743,22 @@ test("listStaffPage clasifica 401 y red", async () => {
   }
 });
 
+const validStudent = {
+  id: "student-1",
+  studentDni: "50111222",
+  studentCuil: "20501112229",
+  firstName: "Juan",
+  lastName: "Pérez",
+  studentEmail: "juan@example.com",
+  studentPhone: "3874111111",
+  birthdate: "2012-03-10",
+  gender: "Masculino",
+  birthplace: "Salta",
+  address: "Av. Siempre Viva 123",
+  created_at: "2026-11-20T10:00:00Z",
+  updated_at: "2026-11-21T11:00:00Z",
+};
+
 const validDetail = {
   ...validUser,
   user_phone: "3871234567",
@@ -750,9 +768,10 @@ const validDetail = {
   email_verified_at: "2026-11-02T18:30:00-03:00",
   created_at: "2026-11-01T10:00:00-03:00",
   updated_at: "2026-11-02T18:30:00-03:00",
+  students: [validStudent],
 };
 
-test("parsea el detalle completo con auditoría", () => {
+test("parsea el detalle completo con auditoría y alumnos", () => {
   const user = parseUserDetail(validDetail);
 
   assert.ok(user);
@@ -765,9 +784,26 @@ test("parsea el detalle completo con auditoría", () => {
   assert.equal(user.emailVerifiedAt, "2026-11-02T18:30:00-03:00");
   assert.equal(user.createdAt, "2026-11-01T10:00:00-03:00");
   assert.equal(user.updatedAt, "2026-11-02T18:30:00-03:00");
+  assert.deepEqual(user.students, [
+    {
+      id: "student-1",
+      studentDni: "50111222",
+      studentCuil: "20501112229",
+      firstName: "Juan",
+      lastName: "Pérez",
+      studentEmail: "juan@example.com",
+      studentPhone: "3874111111",
+      birthdate: "2012-03-10",
+      gender: "Masculino",
+      birthplace: "Salta",
+      address: "Av. Siempre Viva 123",
+      createdAt: "2026-11-20T10:00:00Z",
+      updatedAt: "2026-11-21T11:00:00Z",
+    },
+  ]);
 });
 
-test("acepta detalle sin datos opcionales ni auditoría", () => {
+test("acepta detalle sin datos opcionales ni auditoría y normaliza alumnos ausentes", () => {
   const user = parseUserDetail(validUser);
 
   assert.ok(user);
@@ -778,6 +814,48 @@ test("acepta detalle sin datos opcionales ni auditoría", () => {
   assert.equal(user.emailVerifiedAt, null);
   assert.equal(user.createdAt, null);
   assert.equal(user.updatedAt, null);
+  assert.deepEqual(user.students, []);
+});
+
+test("normaliza alumnos inválidos, ausentes o con campos opcionales vacíos", () => {
+  const student = parseUserStudent({
+    ...validStudent,
+    studentDni: null,
+    studentCuil: " ",
+    studentEmail: "",
+    studentPhone: null,
+    birthplace: " ",
+    address: null,
+  });
+
+  assert.ok(student);
+  assert.equal(student.studentDni, null);
+  assert.equal(student.studentCuil, null);
+  assert.equal(student.studentEmail, null);
+  assert.equal(student.studentPhone, null);
+  assert.equal(student.birthplace, null);
+  assert.equal(student.address, null);
+
+  assert.deepEqual(parseUserStudents(null), []);
+  assert.deepEqual(parseUserStudents({}), []);
+  assert.deepEqual(
+    parseUserStudents([
+      validStudent,
+      { ...validStudent, id: "" },
+      { ...validStudent, firstName: " " },
+      null,
+    ]),
+    [parseUserStudent(validStudent)],
+  );
+
+  const user = parseUserDetail({
+    ...validDetail,
+    students: [{ ...validStudent, id: "" }, validStudent],
+  });
+
+  assert.ok(user);
+  assert.equal(user.students.length, 1);
+  assert.equal(user.students[0]?.id, "student-1");
 });
 
 test("rechaza un detalle sin campos obligatorios", () => {
