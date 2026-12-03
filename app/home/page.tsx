@@ -67,10 +67,10 @@ export default function HomePage() {
             </div>
           </section>
 
-          {/* Grid de 3 Tarjetas de Características */}
-          <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Grid de Tarjetas de Características */}
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
-            {/* Tarjeta 1: Cursos Disponibles */}
+            {/* Tarjeta 1: Cursos Disponibles (Comentada temporalmente)
             <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm flex flex-col justify-between space-y-6 hover:shadow-md transition-shadow">
               <div className="space-y-3">
                 <div className="size-10 rounded-lg bg-[#f0ebf8] text-[#4a249d] flex items-center justify-center">
@@ -90,6 +90,7 @@ export default function HomePage() {
                 <ArrowRight className="size-4" />
               </Link>
             </div>
+            */}
 
             {/* Tarjeta 2: Sitio Web Oficial */}
             <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm flex flex-col justify-between space-y-6 hover:shadow-md transition-shadow">
