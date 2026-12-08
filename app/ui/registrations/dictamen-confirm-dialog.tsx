@@ -3,10 +3,16 @@
 import { useState } from "react";
 
 import { formatRegistrationStudentName } from "../../lib/registrations/labels.ts";
-import { buildApprovePayload } from "../../lib/validation/registrations.ts";
-import type { DictamenOptionalPayload } from "../../lib/validation/registrations.ts";
+import {
+  buildApprovePayload,
+  buildRejectPayload,
+  validateRecordFields,
+  type ApprovePayload,
+  type DictamenFieldErrors,
+} from "../../lib/validation/registrations.ts";
 import type { Registration } from "../../lib/registrations/types.ts";
 import CourseDialog from "../courses/course-dialog.tsx";
+import DictamenRecordFieldsRow from "./dictamen-record-fields.tsx";
 
 interface DictamenConfirmDialogProps {
   open: boolean;
@@ -15,7 +21,8 @@ interface DictamenConfirmDialogProps {
   title: string;
   action: string;
   confirmLabel: string;
-  onConfirm: (payload: DictamenOptionalPayload) => void;
+  showRecordFields?: boolean;
+  onConfirm: (payload: ApprovePayload) => void;
   onBack: () => void;
 }
 
@@ -42,18 +49,49 @@ export default function DictamenConfirmDialog({
   title,
   action,
   confirmLabel,
+  showRecordFields = false,
   onConfirm,
   onBack,
 }: DictamenConfirmDialogProps) {
+  const [fileNumber, setFileNumber] = useState("");
+  const [book, setBook] = useState("");
+  const [folio, setFolio] = useState("");
   const [observations, setObservations] = useState("");
   const [pendingSubjects, setPendingSubjects] = useState("");
   const [missingDocumentation, setMissingDocumentation] = useState("");
+  const [errors, setErrors] = useState<DictamenFieldErrors>({});
 
   const summary = `Vas a ${action} de ${formatRegistrationStudentName(registration.student)} en el curso ${registration.course.code}.`;
 
   const handleConfirm = () => {
+    if (!showRecordFields) {
+      onConfirm(
+        buildRejectPayload({
+          observations,
+          pendingSubjects,
+          missingDocumentation,
+        }),
+      );
+      return;
+    }
+
+    const validationErrors = validateRecordFields({
+      fileNumber,
+      book,
+      folio,
+    });
+
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
+
+    setErrors({});
     onConfirm(
       buildApprovePayload({
+        fileNumber,
+        book,
+        folio,
         observations,
         pendingSubjects,
         missingDocumentation,
@@ -66,6 +104,20 @@ export default function DictamenConfirmDialog({
       <p className="text-base text-texto-principal">{summary}</p>
 
       <div className="mt-4 space-y-3">
+        {showRecordFields ? (
+          <DictamenRecordFieldsRow
+            id={id}
+            fileNumber={fileNumber}
+            book={book}
+            folio={folio}
+            errors={errors}
+            controlClassName={CONTROL_CLASSES}
+            onFileNumberChange={setFileNumber}
+            onBookChange={setBook}
+            onFolioChange={setFolio}
+          />
+        ) : null}
+
         <div>
           <label
             htmlFor={`${id}-observations`}

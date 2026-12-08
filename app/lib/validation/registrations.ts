@@ -1,12 +1,17 @@
 import type {
   ApproveForm,
   DictamenOptionalFields,
+  DictamenRecordFields,
   ObserveForm,
   ReassignForm,
+  RejectForm,
 } from "../registrations/types.ts";
 
 /** Campos reconocidos de un dictamen para el mapeo de errores. */
 export const REGISTRATION_DICTAMEN_FIELDS = [
+  "fileNumber",
+  "book",
+  "folio",
   "observations",
   "pendingSubjects",
   "missingDocumentation",
@@ -14,6 +19,17 @@ export const REGISTRATION_DICTAMEN_FIELDS = [
   "reassignmentReason",
   "course",
 ] as const;
+
+export const FILE_NUMBER_MAX_LENGTH = 20;
+export const BOOK_MAX_LENGTH = 100;
+export const FOLIO_MAX_LENGTH = 20;
+
+export const REGISTRATION_FILE_NUMBER_MAX_MESSAGE =
+  "El número de legajo no puede superar los 20 caracteres.";
+export const REGISTRATION_BOOK_MAX_MESSAGE =
+  "El libro no puede superar los 100 caracteres.";
+export const REGISTRATION_FOLIO_MAX_MESSAGE =
+  "El número de folio no puede superar los 20 caracteres.";
 
 export type DictamenField = (typeof REGISTRATION_DICTAMEN_FIELDS)[number];
 export type DictamenFieldErrors = Partial<Record<DictamenField, string>>;
@@ -34,14 +50,23 @@ export interface DictamenOptionalPayload {
   readonly missingDocumentation?: string;
 }
 
-export type ApprovePayload = DictamenOptionalPayload;
+/** Payload opcional de legajo, libro y folio. */
+export interface DictamenRecordPayload {
+  readonly fileNumber?: string;
+  readonly book?: string;
+  readonly folio?: string;
+}
+
+export type ApprovePayload = DictamenOptionalPayload & DictamenRecordPayload;
 export type RejectPayload = DictamenOptionalPayload;
 
 export interface ObservePayload {
   readonly observations: string;
 }
 
-export interface ReassignPayload extends DictamenOptionalPayload {
+export interface ReassignPayload
+  extends DictamenOptionalPayload,
+    DictamenRecordPayload {
   readonly newCourseId: string;
   readonly reassignmentReason: string;
 }
@@ -70,6 +95,27 @@ export function validateReassignment(
   return errors;
 }
 
+/** Valida la longitud máxima de legajo, libro y folio cuando se informan. */
+export function validateRecordFields(
+  input: DictamenRecordFields,
+): DictamenFieldErrors {
+  const errors: DictamenFieldErrors = {};
+
+  if (input.fileNumber.trim().length > FILE_NUMBER_MAX_LENGTH) {
+    errors.fileNumber = REGISTRATION_FILE_NUMBER_MAX_MESSAGE;
+  }
+
+  if (input.book.trim().length > BOOK_MAX_LENGTH) {
+    errors.book = REGISTRATION_BOOK_MAX_MESSAGE;
+  }
+
+  if (input.folio.trim().length > FOLIO_MAX_LENGTH) {
+    errors.folio = REGISTRATION_FOLIO_MAX_MESSAGE;
+  }
+
+  return errors;
+}
+
 function splitSubjects(value: string): string[] {
   return value
     .split(/[\n,]/)
@@ -91,13 +137,30 @@ function buildOptionalPayload(
   };
 }
 
+function buildRecordPayload(
+  form: DictamenRecordFields,
+): DictamenRecordPayload {
+  const fileNumber = form.fileNumber.trim();
+  const book = form.book.trim();
+  const folio = form.folio.trim();
+
+  return {
+    ...(fileNumber.length > 0 ? { fileNumber } : {}),
+    ...(book.length > 0 ? { book } : {}),
+    ...(folio.length > 0 ? { folio } : {}),
+  };
+}
+
 /** Arma el payload de aprobar con solo los campos informados. */
 export function buildApprovePayload(form: ApproveForm): ApprovePayload {
-  return buildOptionalPayload(form);
+  return {
+    ...buildOptionalPayload(form),
+    ...buildRecordPayload(form),
+  };
 }
 
 /** Arma el payload de rechazar con solo los campos informados. */
-export function buildRejectPayload(form: ApproveForm): RejectPayload {
+export function buildRejectPayload(form: RejectForm): RejectPayload {
   return buildOptionalPayload(form);
 }
 
@@ -112,6 +175,7 @@ export function buildReassignPayload(form: ReassignForm): ReassignPayload {
     newCourseId: form.newCourseId.trim(),
     reassignmentReason: form.reassignmentReason.trim(),
     ...buildOptionalPayload(form),
+    ...buildRecordPayload(form),
   };
 }
 
@@ -174,12 +238,25 @@ export interface DictamenErrorTranslation {
 }
 
 const REQUIRED_PATTERN = /required|empty|min|obligat/i;
+const MAX_LENGTH_PATTERN = /max|greater|superar|exceed|characters|caracteres/i;
 const COURSE_FULL_PATTERN = /lleno|cupo|capacidad|recibe más|capacity|full/i;
 
 function translateDictamenMessage(
   field: DictamenField,
   message: string,
 ): string | null {
+  if (field === "fileNumber" && MAX_LENGTH_PATTERN.test(message)) {
+    return REGISTRATION_FILE_NUMBER_MAX_MESSAGE;
+  }
+
+  if (field === "book" && MAX_LENGTH_PATTERN.test(message)) {
+    return REGISTRATION_BOOK_MAX_MESSAGE;
+  }
+
+  if (field === "folio" && MAX_LENGTH_PATTERN.test(message)) {
+    return REGISTRATION_FOLIO_MAX_MESSAGE;
+  }
+
   if (field === "observations" && REQUIRED_PATTERN.test(message)) {
     return REGISTRATION_OBSERVATIONS_REQUIRED_MESSAGE;
   }

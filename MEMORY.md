@@ -5,11 +5,11 @@
 ## 1. Estado del Proyecto
 - **Stack**: Next.js 16.4.6 (App Router), React 19, TS strict, Tailwind v4, pnpm. Env: `LARAVEL_API_URL`.
 - **Dependencias aprobadas**: `react-day-picker@10.0.2` (con date-fns). Sin otras dependencias externas.
-- **Calidad**: Suite **1022/1022** en verde, `pnpm typecheck`, `pnpm lint` (0 errores) y `pnpm build` limpios. Script `pnpm test` corregido a `--test "tests/**/*.test.ts"`.
+- **Calidad**: Suite **1075/1075** en verde, `pnpm typecheck`, `pnpm lint` (0 errores) y `pnpm build` limpios. Script `pnpm test` corregido a `--test "tests/**/*.test.ts"`.
 
 ## 2. Estado de Especificaciones
 - **Specs 001 a 012**: ✅ **Implementadas y cerradas** (Home, Icons, Footer, Register, Verify-Email, Login, Password-Recovery, Dashboard, Sidebar, Cursos, Staff, Alumnos).
-- **Spec 013 (evaluación de inscripciones)**: ✅ **Implementada y cerrada** (2026-11-15). 103 RF / 19 RNF / 34 CL.
+- **Spec 013 (evaluación de inscripciones)**: ✅ **Implementada y cerrada** (2026-11-15; act. 2026-12-08: `fileNumber`, `book`, `folio` en fila de 3 columnas al inicio de aprobar/reasignar). 103 RF / 19 RNF / 34 CL.
   - *Alcance*: módulo «Inscripciones» para `ADMINISTRATIVO`/`ADMINISTRADOR`; listado único con pestañas (`?status=`, `all`), búsqueda en vivo, filtros (DNI/CUIL con máscara), orden y paginación editable (15); detalle en 2 columnas (web) / FABs (móvil) con tutor, certificados, PDF embebido (ver/descargar/imprimir) y 4 dictámenes con alertas de elección/confirmación; contador de pendientes en el dashboard.
   - *Arquitectura*: lógica pura en `app/lib/registrations/*`, red en `app/lib/api/registrations{,-form}.ts`, Server Actions en `app/lib/actions/registrations.ts`, UI en `app/ui/registrations/*`, rutas en `app/dashboard/registrations/*`.
   - *Fases A–L (T1–T58) completadas*: dominio → lógica de listado → validación/API → estados/guardias/acciones → navegación → listado UI → detalle UI → PDF → dictámenes → contador → pruebas → E2E/cierre.

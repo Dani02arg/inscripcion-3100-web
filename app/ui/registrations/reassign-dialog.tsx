@@ -11,10 +11,12 @@ import type {
 import {
   buildReassignPayload,
   validateReassignment,
+  validateRecordFields,
   type DictamenFieldErrors,
   type ReassignPayload,
 } from "../../lib/validation/registrations.ts";
 import CourseDialog from "../courses/course-dialog.tsx";
+import DictamenRecordFieldsRow from "./dictamen-record-fields.tsx";
 
 interface ReassignDialogProps {
   open: boolean;
@@ -46,6 +48,9 @@ export default function ReassignDialog({
   onSubmit,
   onBack,
 }: ReassignDialogProps) {
+  const [fileNumber, setFileNumber] = useState("");
+  const [book, setBook] = useState("");
+  const [folio, setFolio] = useState("");
   const [newCourseId, setNewCourseId] = useState("");
   const [reason, setReason] = useState("");
   const [observations, setObservations] = useState("");
@@ -58,18 +63,29 @@ export default function ReassignDialog({
   const summary = `Vas a proponer una reasignación de la solicitud de ${formatRegistrationStudentName(registration.student)}.`;
 
   const handleConfirm = () => {
-    const validationErrors = validateReassignment({
-      newCourseId,
-      reassignmentReason: reason,
-    });
+    const validationErrors = {
+      ...validateReassignment({
+        newCourseId,
+        reassignmentReason: reason,
+      }),
+      ...validateRecordFields({
+        fileNumber,
+        book,
+        folio,
+      }),
+    };
 
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
 
+    setErrors({});
     onSubmit(
       buildReassignPayload({
+        fileNumber,
+        book,
+        folio,
         newCourseId,
         reassignmentReason: reason,
         observations,
@@ -98,6 +114,18 @@ export default function ReassignDialog({
         </p>
       ) : (
         <div className="mt-4 space-y-3">
+          <DictamenRecordFieldsRow
+            id={id}
+            fileNumber={fileNumber}
+            book={book}
+            folio={folio}
+            errors={errors}
+            controlClassName={CONTROL_CLASSES}
+            onFileNumberChange={setFileNumber}
+            onBookChange={setBook}
+            onFolioChange={setFolio}
+          />
+
           <div>
             <label
               htmlFor={`${id}-course`}

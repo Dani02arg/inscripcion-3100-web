@@ -188,3 +188,78 @@ test("una respuesta 401 redirige a sesión vencida", async () => {
 
   assert.equal(redirectedPath, "/session-expired");
 });
+
+test("aprobar envía legajo, libro y folio cuando se informan", async () => {
+  let sentPayload: unknown = null;
+
+  const result = await approveActionCore(
+    idle,
+    makeFormData({
+      registrationId: "r1",
+      fileNumber: "L-10",
+      book: "Libro A",
+      folio: "F-02",
+    }),
+    makeDeps({
+      callApi: async (_token, _id, payload) => {
+        sentPayload = payload;
+        return { ok: true, message: "" };
+      },
+    }),
+  );
+
+  assert.equal(result.status, "success");
+  assert.deepEqual(sentPayload, {
+    fileNumber: "L-10",
+    book: "Libro A",
+    folio: "F-02",
+  });
+});
+
+test("aprobar y reasignar rechazan legajo, libro o folio que superan el máximo", async () => {
+  let called = false;
+
+  const approveResult = await approveActionCore(
+    idle,
+    makeFormData({
+      registrationId: "r1",
+      fileNumber: "1".repeat(21),
+    }),
+    makeDeps({
+      callApi: async () => {
+        called = true;
+        return { ok: true, message: "" };
+      },
+    }),
+  );
+
+  assert.equal(approveResult.status, "validation");
+  assert.equal(called, false);
+  if (approveResult.status === "validation") {
+    assert.ok(approveResult.fieldErrors.fileNumber);
+  }
+
+  const reassignResult = await reassignActionCore(
+    idle,
+    makeFormData({
+      registrationId: "r1",
+      newCourseId: "c-1",
+      reassignmentReason: "Sin cupo",
+      book: "B".repeat(101),
+      folio: "2".repeat(21),
+    }),
+    makeDeps({
+      callApi: async () => {
+        called = true;
+        return { ok: true, message: "" };
+      },
+    }),
+  );
+
+  assert.equal(reassignResult.status, "validation");
+  assert.equal(called, false);
+  if (reassignResult.status === "validation") {
+    assert.ok(reassignResult.fieldErrors.book);
+    assert.ok(reassignResult.fieldErrors.folio);
+  }
+});

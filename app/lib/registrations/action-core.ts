@@ -5,6 +5,7 @@ import {
   buildRejectPayload,
   validateObservations,
   validateReassignment,
+  validateRecordFields,
 } from "../validation/registrations.ts";
 import { REGISTRATION_SESSION_EXPIRED_PATH } from "./guard-decision.ts";
 import { toDictamenActionState } from "./registration-state.ts";
@@ -57,6 +58,14 @@ function readOptionalFields(formData: FormData) {
   };
 }
 
+function readRecordFields(formData: FormData) {
+  return {
+    fileNumber: readText(formData, "fileNumber"),
+    book: readText(formData, "book"),
+    folio: readText(formData, "folio"),
+  };
+}
+
 async function executeDictamen(
   registrationId: string,
   payload: unknown,
@@ -103,7 +112,17 @@ export async function approveActionCore(
     return { status: "error", message: MISSING_REGISTRATION_MESSAGE };
   }
 
-  const payload = buildApprovePayload(readOptionalFields(formData));
+  const recordFields = readRecordFields(formData);
+  const errors = validateRecordFields(recordFields);
+
+  if (Object.keys(errors).length > 0) {
+    return { status: "validation", message: "", fieldErrors: errors };
+  }
+
+  const payload = buildApprovePayload({
+    ...readOptionalFields(formData),
+    ...recordFields,
+  });
 
   return executeDictamen(registrationId, payload, dependencies);
 }
@@ -167,7 +186,11 @@ export async function reassignActionCore(
 
   const newCourseId = readText(formData, "newCourseId");
   const reassignmentReason = readText(formData, "reassignmentReason");
-  const errors = validateReassignment({ newCourseId, reassignmentReason });
+  const recordFields = readRecordFields(formData);
+  const errors = {
+    ...validateReassignment({ newCourseId, reassignmentReason }),
+    ...validateRecordFields(recordFields),
+  };
 
   if (Object.keys(errors).length > 0) {
     return { status: "validation", message: "", fieldErrors: errors };
@@ -177,6 +200,7 @@ export async function reassignActionCore(
     newCourseId,
     reassignmentReason,
     ...readOptionalFields(formData),
+    ...recordFields,
   });
 
   return executeDictamen(registrationId, payload, dependencies);

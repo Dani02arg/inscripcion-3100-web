@@ -24,6 +24,7 @@ import type {
   RegistrationTutor,
 } from "../../lib/registrations/types.ts";
 import type {
+  ApprovePayload,
   DictamenOptionalPayload,
   ObservePayload,
   ReassignPayload,
@@ -184,9 +185,12 @@ export default function RegistrationDetail({
     }
   };
 
-  const handleApproveConfirm = (payload: DictamenOptionalPayload) => {
+  const handleApproveConfirm = (payload: ApprovePayload) => {
     const formData = new FormData();
     formData.set("registrationId", registration.id);
+    formData.set("fileNumber", payload.fileNumber ?? "");
+    formData.set("book", payload.book ?? "");
+    formData.set("folio", payload.folio ?? "");
     formData.set("observations", payload.observations ?? "");
     formData.set("pendingSubjects", (payload.pendingSubjects ?? []).join(", "));
     formData.set("missingDocumentation", payload.missingDocumentation ?? "");
@@ -212,6 +216,9 @@ export default function RegistrationDetail({
   const handleReassign = (payload: ReassignPayload) => {
     const formData = new FormData();
     formData.set("registrationId", registration.id);
+    formData.set("fileNumber", payload.fileNumber ?? "");
+    formData.set("book", payload.book ?? "");
+    formData.set("folio", payload.folio ?? "");
     formData.set("newCourseId", payload.newCourseId);
     formData.set("reassignmentReason", payload.reassignmentReason);
     formData.set("observations", payload.observations ?? "");
@@ -479,6 +486,7 @@ return (
       title="Aprobar solicitud"
       action="aprobar la solicitud"
       confirmLabel="Aprobar"
+      showRecordFields
       onConfirm={handleApproveConfirm}
       onBack={() => setDialog({ kind: "approve-choice" })}
     />

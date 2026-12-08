@@ -191,8 +191,15 @@ export interface DictamenOptionalFields {
   readonly missingDocumentation: string;
 }
 
+/** Campos de registro escolar para aprobación y reasignación. */
+export interface DictamenRecordFields {
+  readonly fileNumber: string;
+  readonly book: string;
+  readonly folio: string;
+}
+
 /** Formulario de aprobar. */
-export type ApproveForm = DictamenOptionalFields;
+export type ApproveForm = DictamenOptionalFields & DictamenRecordFields;
 
 /** Formulario de rechazar. */
 export type RejectForm = DictamenOptionalFields;
@@ -203,7 +210,9 @@ export interface ObserveForm {
 }
 
 /** Formulario de reasignar. */
-export interface ReassignForm extends DictamenOptionalFields {
+export interface ReassignForm
+  extends DictamenOptionalFields,
+    DictamenRecordFields {
   readonly newCourseId: string;
   readonly reassignmentReason: string;
 }
